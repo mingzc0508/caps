@@ -161,6 +161,14 @@ public:
   /// \throws domain_error 输入二进制数据不是Caps序列化生成的，格式错误
   void parse(const void* in, uint32_t size);
 
+  /// \brief 从二进制数据反序列化生成Caps
+  ///        Caps原来的数据将会被清除
+  ///
+  /// \param in 输入二进制数据指针
+  /// \param size 输入的二进制数据大小
+  /// \return 如果解析caps成功, 返回所需的实际字节长度. 输入in的长度不足, 返回0. 输入数据格式不合法返回-1
+  int32_t parse2(const void* in, uint32_t size);
+
   /// \brief 按下标访问Caps内数据成员
   Value at(uint32_t i) const;
   /// \brief 按下标访问Caps内数据成员

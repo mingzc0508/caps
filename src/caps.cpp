@@ -252,6 +252,36 @@ void Caps::parse(const void* in, uint32_t size) {
   parseMembers(p + off, size - off, desc, descLen);
 }
 
+int32_t Caps::parse2(const void* in, uint32_t size) {
+  if (in == nullptr)
+    return -1;
+  if (size <= HEADER_SIZE)
+    return 0;
+  uint32_t totalSize;
+  auto p = reinterpret_cast<const uint8_t*>(in);
+  try {
+    parseHeader(p, totalSize);
+  } catch (exception& e) {
+    return -1;
+  }
+  if (totalSize > size)
+    return 0;
+  uint32_t off = HEADER_SIZE;
+  uint32_t descLen;
+  off += uleb128Read(p + off, totalSize - off, descLen);
+  auto desc = p + off;
+  off += descLen;
+  if (off > totalSize)
+    return -1;
+  clearMembers();
+  try {
+    parseMembers(p + off, totalSize - off, desc, descLen);
+  } catch (exception& e) {
+    return -1;
+  }
+  return totalSize;
+}
+
 const uint8_t* Caps::parseHeader(const uint8_t* p, uint32_t& totalSize) {
   totalSize = beReadUint32(p);
   p += sizeof(uint32_t);
