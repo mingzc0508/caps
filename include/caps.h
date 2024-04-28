@@ -74,6 +74,8 @@ public:
     operator const std::vector<char>&() const;
     operator Caps() const;
     void get(std::vector<char>& out) const;
+    uint32_t read(void* out, uint32_t outSize) const;
+    uint32_t size() const;
 
     // TODO: ReturnValue operator =(AssignType);
     // TODO: ReturnValue set(AssignType);

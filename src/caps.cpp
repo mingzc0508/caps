@@ -737,6 +737,31 @@ void Caps::Value::get(vector<char>& out) const {
   out.assign(m->data.begin(), m->data.end());
 }
 
+uint32_t Caps::Value::read(void* out, uint32_t size) const {
+  if (member->type() != CAPS_MEMBER_TYPE_BINARY)
+    throwException<type_error>("expect %s, but is %s",
+        Member::typeStr(CAPS_MEMBER_TYPE_BINARY),
+        Member::typeStr(member->type()));
+  auto m = static_pointer_cast<BinaryMember>(member);
+  auto dataSize = m->data.size();
+  uint32_t cpsz;
+  if (size > dataSize)
+    cpsz = dataSize;
+  else
+    cpsz = size;
+  memcpy(out, m->data.data(), cpsz);
+  return cpsz;
+}
+
+uint32_t Caps::Value::size() const {
+  if (member->type() != CAPS_MEMBER_TYPE_BINARY)
+    throwException<type_error>("expect %s, but is %s",
+        Member::typeStr(CAPS_MEMBER_TYPE_BINARY),
+        Member::typeStr(member->type()));
+  auto m = static_pointer_cast<BinaryMember>(member);
+  return m->data.size();
+}
+
 char Caps::Value::type() const {
   return member->type();
 }
