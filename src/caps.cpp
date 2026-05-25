@@ -762,6 +762,15 @@ uint32_t Caps::Value::size() const {
   return m->data.size();
 }
 
+const void* Caps::Value::data() const {
+  if (member->type() != CAPS_MEMBER_TYPE_BINARY)
+    throwException<type_error>("expect %s, but is %s",
+        Member::typeStr(CAPS_MEMBER_TYPE_BINARY),
+        Member::typeStr(member->type()));
+  auto m = static_pointer_cast<BinaryMember>(member);
+  return m->data.data();
+}
+
 char Caps::Value::type() const {
   return member->type();
 }
