@@ -260,7 +260,7 @@ private:
   void parseMembers(const uint8_t* in, uint32_t psize,
       const uint8_t* desc, uint32_t descLen);
 
-  uint32_t dump(uint32_t indent, char* out, uint32_t size) const;
+  uint32_t dump(uint32_t indent, char* out, uint32_t size, uint32_t& san) const;
 
 private:
   std::vector<MemberPointer> members;

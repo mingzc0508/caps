@@ -46,7 +46,7 @@ Caps::Caps(const Caps& o) {
 }
 
 Caps::Caps(Caps&& o) {
-  members = move(o.members);
+  members = std::move(o.members);
   aliveIndicator = make_shared<int32_t>(0);
 }
 
@@ -56,7 +56,7 @@ Caps& Caps::operator = (const Caps& o) {
 }
 
 Caps& Caps::operator = (Caps&& o) {
-  members = move(o.members);
+  members = std::move(o.members);
   return *this;
 }
 
@@ -441,10 +441,41 @@ uint32_t Caps::size() const {
   return members.size();
 }
 
+static uint32_t sanitizeUtf8String(char* str, uint32_t slen) {
+  uint32_t i{0};
+  auto ustr = (uint8_t*)str;
+  while (i < slen) {
+    if ((ustr[i] & 0xE0) == 0xC0) { // 2字节
+      if (i + 1 >= slen) {
+        str[i] = '\0';
+        break;
+      }
+    }
+    if ((ustr[i] & 0xF0) == 0xE0) { // 3字节
+      if (i + 2 >= slen) {
+        str[i] = '\0';
+        break;
+      }
+    }
+    if ((ustr[i] & 0xF8) == 0xF0) { // 4字节
+      if (i + 3 >= slen) {
+        str[i] = '\0';
+        break;
+      }
+    }
+    ++i;
+  }
+  return i;
+}
+
 uint32_t Caps::dump(char* out, uint32_t size) const {
   if (out == nullptr && size != 0)
     throw invalid_argument("out is nullptr");
-  return dump(0, out, size);
+  uint32_t san{0};
+  auto c = dump(0, out, size, san);
+  if (san)
+    return sanitizeUtf8String(out, size - 1);
+  return c;
 }
 
 void Caps::clear() {
@@ -474,7 +505,7 @@ static int32_t outputIndent(char* out, uint32_t size, uint32_t indent) {
   return p - out;
 }
 
-uint32_t Caps::dump(uint32_t indent, char* out, uint32_t size) const {
+uint32_t Caps::dump(uint32_t indent, char* out, uint32_t size, uint32_t& san) const {
   auto p = out;
   auto psize = size;
   uint32_t idx{0};
@@ -508,6 +539,8 @@ uint32_t Caps::dump(uint32_t indent, char* out, uint32_t size) const {
       break;
     case CAPS_MEMBER_TYPE_STRING:
       c = snprintf(p, psize, "%u: \"%s\"\n", idx, static_pointer_cast<StringMember>(*it)->data.c_str());
+      if ((uint32_t)c > psize)
+        san = 1;
       break;
     case CAPS_MEMBER_TYPE_BINARY:
       c = snprintf(p, psize, "%u: binary data %zd bytes\n", idx++, static_pointer_cast<BinaryMember>(*it)->data.size());
@@ -518,7 +551,7 @@ uint32_t Caps::dump(uint32_t indent, char* out, uint32_t size) const {
         return size - 1;
       p += c;
       psize -= c;
-      c = static_pointer_cast<ObjectMember>(*it)->value.dump(indent + 1, p, psize);
+      c = static_pointer_cast<ObjectMember>(*it)->value.dump(indent + 1, p, psize, san);
       break;
     case CAPS_MEMBER_TYPE_VOID:
       c = snprintf(p, psize, "%u: void\n", idx);
