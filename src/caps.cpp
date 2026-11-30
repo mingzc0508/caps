@@ -264,15 +264,19 @@ int32_t Caps::parse2(const void* in, uint32_t size) {
   } catch (exception& e) {
     return -1;
   }
+  if (totalSize <= HEADER_SIZE)
+    return -1;
   if (totalSize > size)
     return 0;
   uint32_t off = HEADER_SIZE;
   uint32_t descLen;
   off += uleb128Read(p + off, totalSize - off, descLen);
-  auto desc = p + off;
-  off += descLen;
   if (off > totalSize)
     return -1;
+  if (descLen > totalSize - off)
+    return -1;
+  auto desc = p + off;
+  off += descLen;
   clearMembers();
   try {
     parseMembers(p + off, totalSize - off, desc, descLen);
