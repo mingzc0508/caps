@@ -109,7 +109,7 @@ public:
   }
 
   ObjectMember(const uint8_t* data, uint32_t size) {
-    value.parse(data, size);
+    value.parse2(data, size);
   }
 
   char type() const { return CAPS_MEMBER_TYPE_OBJECT; }

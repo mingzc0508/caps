@@ -156,6 +156,7 @@ public:
   inline void operator << (const std::vector<char>& v) { write(v); }
   inline void operator << (const Caps& v) { write(v); }
 
+  /// deprecated
   /// \brief 从二进制数据反序列化生成Caps
   ///        Caps原来的数据将会被清除
   /// \param in 输入二进制数据指针
